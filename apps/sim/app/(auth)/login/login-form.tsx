@@ -86,11 +86,17 @@ const validatePassword = (passwordValue: string): string[] => {
 export default function LoginPage({
   githubAvailable,
   googleAvailable,
+  microsoftAvailable,
   isProduction,
+  ssoOnlyMode = false,
+  emailPasswordEnabled = true,
 }: {
   githubAvailable: boolean
   googleAvailable: boolean
+  microsoftAvailable: boolean
   isProduction: boolean
+  ssoOnlyMode?: boolean
+  emailPasswordEnabled?: boolean
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -374,7 +380,9 @@ export default function LoginPage({
       <div className='space-y-2 text-center'>
         <h1 className='font-semibold text-[32px] text-white tracking-tight'>Sign In</h1>
         <p className='text-neutral-400 text-sm'>
-          Enter your email below to sign in to your account
+          {ssoOnlyMode
+            ? 'Sign in using your organization account'
+            : 'Enter your email below to sign in to your account'}
         </p>
       </div>
 
@@ -383,11 +391,12 @@ export default function LoginPage({
           <SocialLoginButtons
             googleAvailable={googleAvailable}
             githubAvailable={githubAvailable}
+            microsoftAvailable={microsoftAvailable}
             isProduction={isProduction}
             callbackURL={callbackUrl}
           />
 
-          {(githubAvailable || googleAvailable) && (
+          {(githubAvailable || googleAvailable || microsoftAvailable) && emailPasswordEnabled && (
             <div className='relative mt-2 py-4'>
               <div className='absolute inset-0 flex items-center'>
                 <div className='w-full border-neutral-700/50 border-t' />
@@ -395,96 +404,106 @@ export default function LoginPage({
             </div>
           )}
 
-          <form onSubmit={onSubmit} className='space-y-5'>
-            <div className='space-y-4'>
-              <div className='space-y-2'>
-                <Label htmlFor='email' className='text-neutral-300'>
-                  Email
-                </Label>
-                <Input
-                  id='email'
-                  name='email'
-                  placeholder='Enter your email'
-                  required
-                  autoCapitalize='none'
-                  autoComplete='email'
-                  autoCorrect='off'
-                  value={email}
-                  onChange={handleEmailChange}
-                  className={cn(
-                    'border-neutral-700 bg-neutral-900 text-white placeholder:text-white/60',
-                    showEmailValidationError &&
-                      emailErrors.length > 0 &&
-                      'border-red-500 focus-visible:ring-red-500'
-                  )}
-                />
-                {showEmailValidationError && emailErrors.length > 0 && (
-                  <div className='mt-1 space-y-1 text-red-400 text-xs'>
-                    {emailErrors.map((error, index) => (
-                      <p key={index}>{error}</p>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div className='space-y-2'>
-                <div className='flex items-center justify-between'>
-                  <Label htmlFor='password' className='text-neutral-300'>
-                    Password
+          {emailPasswordEnabled && (
+            <form onSubmit={onSubmit} className='space-y-5'>
+              <div className='space-y-4'>
+                <div className='space-y-2'>
+                  <Label htmlFor='email' className='text-neutral-300'>
+                    Email
                   </Label>
-                  <button
-                    type='button'
-                    onClick={() => setForgotPasswordOpen(true)}
-                    className='font-medium text-neutral-400 text-xs transition hover:text-white'
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-                <div className='relative'>
                   <Input
-                    id='password'
-                    name='password'
+                    id='email'
+                    name='email'
+                    placeholder='Enter your email'
                     required
-                    type={showPassword ? 'text' : 'password'}
                     autoCapitalize='none'
-                    autoComplete='current-password'
+                    autoComplete='email'
                     autoCorrect='off'
-                    placeholder='Enter your password'
-                    value={password}
-                    onChange={handlePasswordChange}
+                    value={email}
+                    onChange={handleEmailChange}
                     className={cn(
-                      'border-neutral-700 bg-neutral-900 pr-10 text-white placeholder:text-white/60',
-                      showValidationError &&
-                        passwordErrors.length > 0 &&
+                      'border-neutral-700 bg-neutral-900 text-white placeholder:text-white/60',
+                      showEmailValidationError &&
+                        emailErrors.length > 0 &&
                         'border-red-500 focus-visible:ring-red-500'
                     )}
                   />
-                  <button
-                    type='button'
-                    onClick={() => setShowPassword(!showPassword)}
-                    className='-translate-y-1/2 absolute top-1/2 right-3 text-neutral-400 transition hover:text-white'
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
+                  {showEmailValidationError && emailErrors.length > 0 && (
+                    <div className='mt-1 space-y-1 text-red-400 text-xs'>
+                      {emailErrors.map((error, index) => (
+                        <p key={index}>{error}</p>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                {showValidationError && passwordErrors.length > 0 && (
-                  <div className='mt-1 space-y-1 text-red-400 text-xs'>
-                    {passwordErrors.map((error, index) => (
-                      <p key={index}>{error}</p>
-                    ))}
+                <div className='space-y-2'>
+                  <div className='flex items-center justify-between'>
+                    <Label htmlFor='password' className='text-neutral-300'>
+                      Password
+                    </Label>
+                    <button
+                      type='button'
+                      onClick={() => setForgotPasswordOpen(true)}
+                      className='font-medium text-neutral-400 text-xs transition hover:text-white'
+                    >
+                      Forgot password?
+                    </button>
                   </div>
-                )}
+                  <div className='relative'>
+                    <Input
+                      id='password'
+                      name='password'
+                      required
+                      type={showPassword ? 'text' : 'password'}
+                      autoCapitalize='none'
+                      autoComplete='current-password'
+                      autoCorrect='off'
+                      placeholder='Enter your password'
+                      value={password}
+                      onChange={handlePasswordChange}
+                      className={cn(
+                        'border-neutral-700 bg-neutral-900 pr-10 text-white placeholder:text-white/60',
+                        showValidationError &&
+                          passwordErrors.length > 0 &&
+                          'border-red-500 focus-visible:ring-red-500'
+                      )}
+                    />
+                    <button
+                      type='button'
+                      onClick={() => setShowPassword(!showPassword)}
+                      className='-translate-y-1/2 absolute top-1/2 right-3 text-neutral-400 transition hover:text-white'
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                  {showValidationError && passwordErrors.length > 0 && (
+                    <div className='mt-1 space-y-1 text-red-400 text-xs'>
+                      {passwordErrors.map((error, index) => (
+                        <p key={index}>{error}</p>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
 
-            <Button
-              type='submit'
-              className='flex h-11 w-full items-center justify-center gap-2 bg-brand-primary font-medium text-base text-white shadow-[var(--brand-primary-hex)]/20 shadow-lg transition-colors duration-200 hover:bg-brand-primary-hover'
-              disabled={isLoading}
-            >
-              {isLoading ? 'Signing in...' : 'Sign In'}
-            </Button>
-          </form>
+              <Button
+                type='submit'
+                className='flex h-11 w-full items-center justify-center gap-2 bg-brand-primary font-medium text-base text-white shadow-[var(--brand-primary-hex)]/20 shadow-lg transition-colors duration-200 hover:bg-brand-primary-hover'
+                disabled={isLoading}
+              >
+                {isLoading ? 'Signing in...' : 'Sign In'}
+              </Button>
+            </form>
+          )}
+
+          {ssoOnlyMode && !microsoftAvailable && (
+            <div className='rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-center text-sm text-yellow-800'>
+              <p>
+                SSO is configured but Azure AD is not available. Please contact your administrator.
+              </p>
+            </div>
+          )}
         </div>
 
         <div className='text-center text-sm'>

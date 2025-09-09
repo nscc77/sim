@@ -20,6 +20,7 @@ import {
   OpenRouterIcon,
   xAIIcon,
 } from '@/components/icons'
+import { AWSIcon } from '@/components/icons/aws-icon'
 
 export interface ModelPricing {
   input: number // Per 1M tokens
@@ -662,6 +663,224 @@ export const PROVIDER_DEFINITIONS: Record<string, ProviderDefinition> = {
           updatedAt: '2025-08-05',
         },
         capabilities: {},
+      },
+    ],
+  },
+  'aws-bedrock': {
+    id: 'aws-bedrock',
+    name: 'AWS Bedrock',
+    description: 'AWS Bedrock models via OpenAI-compatible gateway',
+    defaultModel: 'aws/anthropic.claude-3-5-sonnet-20241022-v2:0',
+    modelPatterns: [
+      /^aws\//,
+      /^anthropic\./,
+      /^meta\./,
+      /^amazon\./,
+      /^ai21\./,
+      /^cohere\./,
+      /^mistral\./,
+    ],
+    icon: AWSIcon,
+    capabilities: {
+      temperature: { min: 0, max: 1 },
+      toolUsageControl: true,
+    },
+    models: [
+      // Legacy models with aws/ prefix (keep only 2 as requested)
+      {
+        id: 'aws/openai.gpt-oss-120b-1:0',
+        pricing: {
+          input: 0.2,
+          cachedInput: 0.1,
+          output: 1.0,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+        },
+      },
+      {
+        id: 'aws/openai.gpt-oss-20b-1:0',
+        pricing: {
+          input: 0.1,
+          cachedInput: 0.05,
+          output: 0.5,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+        },
+      },
+      // Anthropic Claude Models (most popular)
+      {
+        id: 'aws/anthropic.claude-3-5-sonnet-20241022-v2:0',
+        pricing: {
+          input: 3.0,
+          cachedInput: 1.5,
+          output: 15.0,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      {
+        id: 'aws/anthropic.claude-3-5-haiku-20241022-v1:0',
+        pricing: {
+          input: 1.0,
+          cachedInput: 0.5,
+          output: 5.0,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      {
+        id: 'aws/anthropic.claude-3-opus-20240229-v1:0',
+        pricing: {
+          input: 15.0,
+          cachedInput: 7.5,
+          output: 75.0,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      {
+        id: 'aws/anthropic.claude-3-sonnet-20240229-v1:0',
+        pricing: {
+          input: 3.0,
+          cachedInput: 1.5,
+          output: 15.0,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      {
+        id: 'aws/anthropic.claude-3-haiku-20240307-v1:0',
+        pricing: {
+          input: 0.25,
+          cachedInput: 0.125,
+          output: 1.25,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      // Meta Llama Models
+      {
+        id: 'aws/meta.llama3-2-90b-instruct-v1:0',
+        pricing: {
+          input: 2.0,
+          cachedInput: 1.0,
+          output: 6.0,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      {
+        id: 'aws/meta.llama3-2-11b-instruct-v1:0',
+        pricing: {
+          input: 0.35,
+          cachedInput: 0.175,
+          output: 1.4,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      {
+        id: 'aws/meta.llama3-1-70b-instruct-v1:0',
+        pricing: {
+          input: 0.99,
+          cachedInput: 0.495,
+          output: 2.97,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      {
+        id: 'aws/meta.llama3-1-8b-instruct-v1:0',
+        pricing: {
+          input: 0.22,
+          cachedInput: 0.11,
+          output: 0.22,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      // Amazon Titan Models
+      {
+        id: 'aws/amazon.titan-text-premier-v1:0',
+        pricing: {
+          input: 0.5,
+          cachedInput: 0.25,
+          output: 1.5,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+        },
+      },
+      {
+        id: 'aws/amazon.titan-text-express-v1',
+        pricing: {
+          input: 0.13,
+          cachedInput: 0.065,
+          output: 0.17,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+        },
+      },
+      // Mistral AI Models
+      {
+        id: 'aws/mistral.mistral-large-2407-v1:0',
+        pricing: {
+          input: 3.0,
+          cachedInput: 1.5,
+          output: 9.0,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
+      },
+      {
+        id: 'aws/mistral.mixtral-8x7b-instruct-v0:1',
+        pricing: {
+          input: 0.45,
+          cachedInput: 0.225,
+          output: 0.7,
+          updatedAt: '2025-09-04',
+        },
+        capabilities: {
+          temperature: { min: 0, max: 1 },
+          toolUsageControl: true,
+        },
       },
     ],
   },

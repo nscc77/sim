@@ -1,6 +1,7 @@
 import { isHosted } from '@/lib/environment'
 import { createLogger } from '@/lib/logs/console/logger'
 import { anthropicProvider } from '@/providers/anthropic'
+import { awsBedrockProvider } from '@/providers/aws-bedrock'
 import { azureOpenAIProvider } from '@/providers/azure-openai'
 import { cerebrasProvider } from '@/providers/cerebras'
 import { deepseekProvider } from '@/providers/deepseek'
@@ -93,6 +94,11 @@ export const providers: Record<
     ...openRouterProvider,
     models: getProviderModelsFromDefinitions('openrouter'),
     modelPatterns: PROVIDER_DEFINITIONS.openrouter.modelPatterns,
+  },
+  'aws-bedrock': {
+    ...awsBedrockProvider,
+    models: getProviderModelsFromDefinitions('aws-bedrock'),
+    modelPatterns: PROVIDER_DEFINITIONS['aws-bedrock'].modelPatterns,
   },
   ollama: {
     ...ollamaProvider,

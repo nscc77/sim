@@ -70,11 +70,17 @@ const validateEmailField = (emailValue: string): string[] => {
 function SignupFormContent({
   githubAvailable,
   googleAvailable,
+  microsoftAvailable,
   isProduction,
+  ssoOnlyMode = false,
+  emailPasswordEnabled = true,
 }: {
   githubAvailable: boolean
   googleAvailable: boolean
+  microsoftAvailable: boolean
   isProduction: boolean
+  ssoOnlyMode?: boolean
+  emailPasswordEnabled?: boolean
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -364,7 +370,11 @@ function SignupFormContent({
     <div className='space-y-6'>
       <div className='space-y-2 text-center'>
         <h1 className='font-semibold text-[32px] text-white tracking-tight'>Create Account</h1>
-        <p className='text-neutral-400 text-sm'>Enter your details to create a new account</p>
+        <p className='text-neutral-400 text-sm'>
+          {ssoOnlyMode
+            ? 'Sign up using your organization account'
+            : 'Enter your details to create a new account'}
+        </p>
       </div>
 
       <div className='flex flex-col gap-6'>
@@ -372,11 +382,12 @@ function SignupFormContent({
           <SocialLoginButtons
             githubAvailable={githubAvailable}
             googleAvailable={googleAvailable}
+            microsoftAvailable={microsoftAvailable}
             callbackURL={redirectUrl || '/workspace'}
             isProduction={isProduction}
           />
 
-          {(githubAvailable || googleAvailable) && (
+          {(githubAvailable || googleAvailable || microsoftAvailable) && emailPasswordEnabled && (
             <div className='relative mt-2 py-4'>
               <div className='absolute inset-0 flex items-center'>
                 <div className='w-full border-neutral-700/50 border-t' />
@@ -384,113 +395,123 @@ function SignupFormContent({
             </div>
           )}
 
-          <form onSubmit={onSubmit} className='space-y-5'>
-            <div className='space-y-4'>
-              <div className='space-y-2'>
-                <Label htmlFor='name' className='text-neutral-300'>
-                  Full Name
-                </Label>
-                <Input
-                  id='name'
-                  name='name'
-                  placeholder='Enter your name'
-                  type='text'
-                  autoCapitalize='words'
-                  autoComplete='name'
-                  title='Name can only contain letters, spaces, hyphens, and apostrophes'
-                  value={name}
-                  onChange={handleNameChange}
-                  className={cn(
-                    'border-neutral-700 bg-neutral-900 text-white placeholder:text-white/60',
-                    showNameValidationError &&
-                      nameErrors.length > 0 &&
-                      'border-red-500 focus-visible:ring-red-500'
-                  )}
-                />
-                {showNameValidationError && nameErrors.length > 0 && (
-                  <div className='mt-1 space-y-1 text-red-400 text-xs'>
-                    {nameErrors.map((error, index) => (
-                      <p key={index}>{error}</p>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div className='space-y-2'>
-                <Label htmlFor='email' className='text-neutral-300'>
-                  Email
-                </Label>
-                <Input
-                  id='email'
-                  name='email'
-                  placeholder='Enter your email'
-                  autoCapitalize='none'
-                  autoComplete='email'
-                  autoCorrect='off'
-                  value={email}
-                  onChange={handleEmailChange}
-                  className={cn(
-                    'border-neutral-700 bg-neutral-900 text-white placeholder:text-white/60',
-                    (emailError || (showEmailValidationError && emailErrors.length > 0)) &&
-                      'border-red-500 focus-visible:ring-red-500'
-                  )}
-                />
-                {showEmailValidationError && emailErrors.length > 0 && (
-                  <div className='mt-1 space-y-1 text-red-400 text-xs'>
-                    {emailErrors.map((error, index) => (
-                      <p key={index}>{error}</p>
-                    ))}
-                  </div>
-                )}
-                {emailError && !showEmailValidationError && (
-                  <div className='mt-1 text-red-400 text-xs'>
-                    <p>{emailError}</p>
-                  </div>
-                )}
-              </div>
-              <div className='space-y-2'>
-                <Label htmlFor='password' className='text-neutral-300'>
-                  Password
-                </Label>
-                <div className='relative'>
+          {emailPasswordEnabled && (
+            <form onSubmit={onSubmit} className='space-y-5'>
+              <div className='space-y-4'>
+                <div className='space-y-2'>
+                  <Label htmlFor='name' className='text-neutral-300'>
+                    Full Name
+                  </Label>
                   <Input
-                    id='password'
-                    name='password'
-                    type={showPassword ? 'text' : 'password'}
-                    autoCapitalize='none'
-                    autoComplete='new-password'
-                    placeholder='Enter your password'
-                    autoCorrect='off'
-                    value={password}
-                    onChange={handlePasswordChange}
-                    className='border-neutral-700 bg-neutral-900 pr-10 text-white placeholder:text-white/60'
+                    id='name'
+                    name='name'
+                    placeholder='Enter your name'
+                    type='text'
+                    autoCapitalize='words'
+                    autoComplete='name'
+                    title='Name can only contain letters, spaces, hyphens, and apostrophes'
+                    value={name}
+                    onChange={handleNameChange}
+                    className={cn(
+                      'border-neutral-700 bg-neutral-900 text-white placeholder:text-white/60',
+                      showNameValidationError &&
+                        nameErrors.length > 0 &&
+                        'border-red-500 focus-visible:ring-red-500'
+                    )}
                   />
-                  <button
-                    type='button'
-                    onClick={() => setShowPassword(!showPassword)}
-                    className='-translate-y-1/2 absolute top-1/2 right-3 text-neutral-400 transition hover:text-white'
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
+                  {showNameValidationError && nameErrors.length > 0 && (
+                    <div className='mt-1 space-y-1 text-red-400 text-xs'>
+                      {nameErrors.map((error, index) => (
+                        <p key={index}>{error}</p>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                {showValidationError && passwordErrors.length > 0 && (
-                  <div className='mt-1 space-y-1 text-red-400 text-xs'>
-                    {passwordErrors.map((error, index) => (
-                      <p key={index}>{error}</p>
-                    ))}
+                <div className='space-y-2'>
+                  <Label htmlFor='email' className='text-neutral-300'>
+                    Email
+                  </Label>
+                  <Input
+                    id='email'
+                    name='email'
+                    placeholder='Enter your email'
+                    autoCapitalize='none'
+                    autoComplete='email'
+                    autoCorrect='off'
+                    value={email}
+                    onChange={handleEmailChange}
+                    className={cn(
+                      'border-neutral-700 bg-neutral-900 text-white placeholder:text-white/60',
+                      (emailError || (showEmailValidationError && emailErrors.length > 0)) &&
+                        'border-red-500 focus-visible:ring-red-500'
+                    )}
+                  />
+                  {showEmailValidationError && emailErrors.length > 0 && (
+                    <div className='mt-1 space-y-1 text-red-400 text-xs'>
+                      {emailErrors.map((error, index) => (
+                        <p key={index}>{error}</p>
+                      ))}
+                    </div>
+                  )}
+                  {emailError && !showEmailValidationError && (
+                    <div className='mt-1 text-red-400 text-xs'>
+                      <p>{emailError}</p>
+                    </div>
+                  )}
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='password' className='text-neutral-300'>
+                    Password
+                  </Label>
+                  <div className='relative'>
+                    <Input
+                      id='password'
+                      name='password'
+                      type={showPassword ? 'text' : 'password'}
+                      autoCapitalize='none'
+                      autoComplete='new-password'
+                      placeholder='Enter your password'
+                      autoCorrect='off'
+                      value={password}
+                      onChange={handlePasswordChange}
+                      className='border-neutral-700 bg-neutral-900 pr-10 text-white placeholder:text-white/60'
+                    />
+                    <button
+                      type='button'
+                      onClick={() => setShowPassword(!showPassword)}
+                      className='-translate-y-1/2 absolute top-1/2 right-3 text-neutral-400 transition hover:text-white'
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
                   </div>
-                )}
+                  {showValidationError && passwordErrors.length > 0 && (
+                    <div className='mt-1 space-y-1 text-red-400 text-xs'>
+                      {passwordErrors.map((error, index) => (
+                        <p key={index}>{error}</p>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
 
-            <Button
-              type='submit'
-              className='flex h-11 w-full items-center justify-center gap-2 bg-[var(--brand-primary-hex)] font-medium text-base text-white shadow-[var(--brand-primary-hex)]/20 shadow-lg transition-colors duration-200 hover:bg-[var(--brand-primary-hover-hex)]'
-              disabled={isLoading}
-            >
-              {isLoading ? 'Creating account...' : 'Create Account'}
-            </Button>
-          </form>
+              <Button
+                type='submit'
+                className='flex h-11 w-full items-center justify-center gap-2 bg-[var(--brand-primary-hex)] font-medium text-base text-white shadow-[var(--brand-primary-hex)]/20 shadow-lg transition-colors duration-200 hover:bg-[var(--brand-primary-hover-hex)]'
+                disabled={isLoading}
+              >
+                {isLoading ? 'Creating account...' : 'Create Account'}
+              </Button>
+            </form>
+          )}
+
+          {ssoOnlyMode && !microsoftAvailable && (
+            <div className='rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-center text-sm text-yellow-800'>
+              <p>
+                SSO is configured but Azure AD is not available. Please contact your administrator.
+              </p>
+            </div>
+          )}
         </div>
 
         <div className='text-center text-sm'>
@@ -527,11 +548,17 @@ function SignupFormContent({
 export default function SignupPage({
   githubAvailable,
   googleAvailable,
+  microsoftAvailable,
   isProduction,
+  ssoOnlyMode = false,
+  emailPasswordEnabled = true,
 }: {
   githubAvailable: boolean
   googleAvailable: boolean
+  microsoftAvailable: boolean
   isProduction: boolean
+  ssoOnlyMode?: boolean
+  emailPasswordEnabled?: boolean
 }) {
   return (
     <Suspense
@@ -540,7 +567,10 @@ export default function SignupPage({
       <SignupFormContent
         githubAvailable={githubAvailable}
         googleAvailable={googleAvailable}
+        microsoftAvailable={microsoftAvailable}
         isProduction={isProduction}
+        ssoOnlyMode={ssoOnlyMode}
+        emailPasswordEnabled={emailPasswordEnabled}
       />
     </Suspense>
   )

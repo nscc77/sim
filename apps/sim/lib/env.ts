@@ -67,6 +67,7 @@ export const env = createEnv({
     OLLAMA_URL:                            z.string().url().optional(),            // Ollama local LLM server URL
     ELEVENLABS_API_KEY:                    z.string().min(1).optional(),           // ElevenLabs API key for text-to-speech in deployed chat
     SERPER_API_KEY:                        z.string().min(1).optional(),           // Serper API key for online search
+    AWS_BEDROCK_ENDPOINT:                  z.string().url().optional(),            // AWS Bedrock OpenAI-compatible gateway endpoint
 
     // Azure Configuration - Shared credentials with feature-specific models
     AZURE_OPENAI_ENDPOINT:                 z.string().url().optional(),            // Shared Azure OpenAI service endpoint
@@ -179,6 +180,12 @@ export const env = createEnv({
     DISCORD_CLIENT_SECRET:                 z.string().optional(),                  // Discord OAuth client secret
     MICROSOFT_CLIENT_ID:                   z.string().optional(),                  // Microsoft OAuth client ID for Office 365/Teams
     MICROSOFT_CLIENT_SECRET:               z.string().optional(),                  // Microsoft OAuth client secret
+    AZURE_AD_CLIENT_ID:                    z.string().optional(),                  // Azure AD OAuth client ID for login
+    AZURE_AD_CLIENT_SECRET:                z.string().optional(),                  // Azure AD OAuth client secret
+    AZURE_AD_TENANT_ID:                    z.string().optional(),                  // Azure AD tenant ID (users in this tenant can access)
+    SSO_ONLY_MODE:                         z.boolean().optional(),                 // Enable SSO-only mode (disable email/password signup)
+    AZURE_AD_ALLOWED_EMAILS:               z.string().optional(),                  // [OPTIONAL] Restrict to specific emails within tenant
+    AZURE_AD_ALLOWED_DOMAINS:              z.string().optional(),                  // [OPTIONAL] Restrict to specific domains within tenant
     HUBSPOT_CLIENT_ID:                     z.string().optional(),                  // HubSpot OAuth client ID
     HUBSPOT_CLIENT_SECRET:                 z.string().optional(),                  // HubSpot OAuth client secret
     WEALTHBOX_CLIENT_ID:                   z.string().optional(),                  // WealthBox OAuth client ID

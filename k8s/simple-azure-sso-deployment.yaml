@@ -1,0 +1,148 @@
+# Simple Azure AD SSO Deployment for Sim App
+# Uses standard Kubernetes environment variable injection via next-runtime-env
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sim-app
+
+---
+# Azure AD SSO Credentials Secret
+apiVersion: v1
+kind: Secret
+metadata:
+  name: azure-ad-sso
+  namespace: sim-app
+type: Opaque
+stringData:
+  AZURE_AD_CLIENT_ID: "your-actual-client-id"
+  AZURE_AD_CLIENT_SECRET: "your-actual-client-secret" 
+  AZURE_AD_TENANT_ID: "your-actual-tenant-id"
+  SSO_ONLY_MODE: "true"
+
+---
+# Application Configuration (non-secret)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sim-app-config
+  namespace: sim-app
+data:
+  NODE_ENV: "production"
+  NEXT_PUBLIC_APP_URL: "https://your-domain.com"
+  # Add other non-secret environment variables here
+
+---
+# Main Application Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sim-app
+  namespace: sim-app
+  labels:
+    app: sim-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: sim-app
+  template:
+    metadata:
+      labels:
+        app: sim-app
+    spec:
+      containers:
+      - name: sim-app
+        image: your-registry/sim-app:latest
+        ports:
+        - containerPort: 3000
+        
+        # Environment variables from ConfigMap
+        envFrom:
+        - configMapRef:
+            name: sim-app-config
+        - secretRef:
+            name: azure-ad-sso
+            
+        # Additional environment variables (if needed)
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: database-secret
+              key: url
+        - name: BETTER_AUTH_URL
+          value: "https://your-domain.com"
+        - name: BETTER_AUTH_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: auth-secrets
+              key: secret
+
+        # Health checks
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          
+        readinessProbe:
+          httpGet:
+            path: /api/ready
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          
+        # Resource limits
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+
+---
+# Service to expose the application
+apiVersion: v1
+kind: Service
+metadata:
+  name: sim-app-service
+  namespace: sim-app
+spec:
+  selector:
+    app: sim-app
+  ports:
+  - name: http
+    port: 80
+    targetPort: 3000
+  type: ClusterIP
+
+---
+# Ingress for external access
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sim-app-ingress
+  namespace: sim-app
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+  - hosts:
+    - your-domain.com
+    secretName: sim-app-tls
+  rules:
+  - host: your-domain.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: sim-app-service
+            port:
+              number: 80

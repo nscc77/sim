@@ -19,6 +19,7 @@ import {
   renderOTPEmail,
   renderPasswordResetEmail,
 } from '@/components/emails/render-email'
+import { getUnauthorizedMessage, isUserAllowed } from '@/lib/auth/azure-sso'
 import { getBaseURL } from '@/lib/auth-client'
 import { authorizeSubscriptionReference } from '@/lib/billing/authorization'
 import { handleNewUser } from '@/lib/billing/core/usage'
@@ -144,9 +145,14 @@ export const auth = betterAuth({
         'https://www.googleapis.com/auth/userinfo.profile',
       ],
     },
+    microsoft: {
+      clientId: env.AZURE_AD_CLIENT_ID as string,
+      clientSecret: env.AZURE_AD_CLIENT_SECRET as string,
+      tenantId: env.AZURE_AD_TENANT_ID as string,
+    },
   },
   emailAndPassword: {
-    enabled: true,
+    enabled: !isTruthy(env.SSO_ONLY_MODE), // Disable email/password in SSO-only mode
     requireEmailVerification: false,
     sendVerificationOnSignUp: false,
     throwOnMissingCredentials: true,
@@ -173,6 +179,15 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path.startsWith('/sign-up') && isTruthy(env.DISABLE_REGISTRATION))
         throw new Error('Registration is disabled, please contact your admin.')
+
+      // Azure AD SSO user validation for Microsoft OAuth
+      if (ctx.path.startsWith('/oauth2/callback/microsoft') || ctx.path.includes('microsoft')) {
+        const userEmail = ctx.body?.email || ctx.user?.email
+        if (userEmail && !isUserAllowed(userEmail)) {
+          logger.warn('Unauthorized Azure AD user attempted access', { email: userEmail })
+          throw new Error(getUnauthorizedMessage())
+        }
+      }
 
       // Check email and domain whitelist for sign-in and sign-up
       if (
@@ -209,6 +224,21 @@ export const auth = betterAuth({
 
       return
     }),
+    after: [
+      {
+        matcher: (ctx) => ctx.path.startsWith('/oauth2/callback/microsoft'),
+        handler: async (ctx) => {
+          // Validate Azure AD users after successful OAuth callback
+          if (ctx.user?.email && !isUserAllowed(ctx.user.email)) {
+            logger.warn('Unauthorized Azure AD user completed OAuth but blocked', {
+              email: ctx.user.email,
+            })
+            // Delete the created user session if they shouldn't have access
+            throw new Error(getUnauthorizedMessage())
+          }
+        },
+      },
+    ],
   },
   plugins: [
     nextCookies(),

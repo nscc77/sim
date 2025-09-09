@@ -1,5 +1,6 @@
 'use server'
 
+import { isAzureADConfigured, isSSOOnlyMode } from '@/lib/auth/azure-sso'
 import { env } from '@/lib/env'
 import { isProd } from '@/lib/environment'
 
@@ -18,5 +19,15 @@ export async function getOAuthProviderStatus() {
     env.GOOGLE_CLIENT_SECRET !== 'placeholder'
   )
 
-  return { githubAvailable, googleAvailable, isProduction: isProd }
+  const microsoftAvailable = isAzureADConfigured()
+  const ssoOnlyMode = isSSOOnlyMode()
+
+  return {
+    githubAvailable: ssoOnlyMode ? false : githubAvailable, // Disable other providers in SSO mode
+    googleAvailable: ssoOnlyMode ? false : googleAvailable, // Disable other providers in SSO mode
+    microsoftAvailable,
+    isProduction: isProd,
+    ssoOnlyMode,
+    emailPasswordEnabled: !ssoOnlyMode,
+  }
 }

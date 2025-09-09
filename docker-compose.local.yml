@@ -15,10 +15,20 @@ services:
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-your_auth_secret_here}
       - ENCRYPTION_KEY=${ENCRYPTION_KEY:-your_encryption_key_here}
+      - INTERNAL_API_SECRET=${INTERNAL_API_SECRET:-your_internal_secret_here}
+      # OAuth Providers
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-placeholder}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-placeholder}
       - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID:-placeholder}
       - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET:-placeholder}
+      # Azure AD SSO Configuration
+      - AZURE_AD_CLIENT_ID=${AZURE_AD_CLIENT_ID:-placeholder}
+      - AZURE_AD_CLIENT_SECRET=${AZURE_AD_CLIENT_SECRET:-placeholder}
+      - AZURE_AD_TENANT_ID=${AZURE_AD_TENANT_ID:-placeholder}
+      - SSO_ONLY_MODE=${SSO_ONLY_MODE:-false}
+      - AZURE_AD_ALLOWED_EMAILS=${AZURE_AD_ALLOWED_EMAILS:-}
+      - AZURE_AD_ALLOWED_DOMAINS=${AZURE_AD_ALLOWED_DOMAINS:-}
+      # Other Services
       - RESEND_API_KEY=${RESEND_API_KEY:-placeholder}
       - OLLAMA_URL=${OLLAMA_URL:-http://localhost:11434}
       - NEXT_PUBLIC_SOCKET_URL=${NEXT_PUBLIC_SOCKET_URL:-http://localhost:3002}
